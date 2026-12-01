@@ -200,11 +200,6 @@ async function captureSites() {
       await page.waitForTimeout(PICK_WAIT_MS + 400);
     }
     if (!(await page.locator(".speak").isVisible())) throw new Error("speaker button hidden");
-    shots.push({
-      name: "1-challenge.png",
-      caption: "Block distracting sites.",
-      png: await captureCard(challenge),
-    });
 
     for (let i = 0; i < 3; i++) {
       await pickByKey(page, true);
@@ -234,8 +229,8 @@ async function captureSites() {
     await opt.mouse.move(0, 0);
     await opt.waitForTimeout(300);
     shots.push({
-      name: "3-blocklist.png",
-      caption: "You choose what to block",
+      name: "1-blocklist.png",
+      caption: "Block sites that distract you",
       png: await captureCard(opt.locator(".card", { has: opt.locator(".site-input") })),
     });
 
