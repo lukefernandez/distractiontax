@@ -29,9 +29,9 @@ The machine needs `Xvfb`, `xdotool` (it answers Chrome's permission prompt), and
 Regenerate only the assets your change affects, from `store/tools`:
 
 ```sh
-npm run icons    # packages/*/src/icons
-npm run shots    # store/*/assets/screenshots, from the packaged zips
-npm run promo    # store/*/assets/promo-*.png
+npm run icons -- distractiontax    # packages/distractiontax/src/icons
+npm run shots -- distractiontax    # store/distractiontax/assets/screenshots, from the packaged zip
+npm run promo -- distractiontax    # store/distractiontax/assets/promo-*.png
 ```
 
-Run `bun run package` before `npm run shots`, because the screenshots come from the zips. Open every regenerated PNG and look at it before committing. A passing script does not mean the image is right.
+Pass `distractiontax-x` for the X listing, or no name for both. Run `bun run package` before `npm run shots`, because the screenshots come from the zips. `bun test` runs `scripts/store-assets.test.ts`, which checks the DistractionTax icon, screenshots, promo tiles, and summary against the Chrome Web Store specs. Open every regenerated PNG and look at it before committing. A passing script does not mean the image is right.

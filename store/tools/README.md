@@ -11,9 +11,17 @@ npm install --no-package-lock
 npx playwright install chromium
 npm run verify                 # core flows against the extracted store zips
 npm run shots                  # store/*/assets/screenshots, 1280x800
-npm run promo                  # promo tiles, from the screenshots
+npm run promo                  # promo tiles: drawn for DistractionTax, cropped from a screenshot for X
 npm run icons                  # packages/*/src/icons, 16/32/48/128
 ```
+
+`shots`, `promo`, and `icons` take an optional listing name, so
+`npm run shots -- distractiontax` regenerates one listing and leaves the other's
+files alone. The DistractionTax screenshots are real captures framed in a
+browser window with a caption. Chromium runs with `--enable-speech-dispatcher`
+so a Spanish voice exists and the speaker button shows, which needs
+`speech-dispatcher` and `espeak-ng` on Linux. `bun test` checks the
+DistractionTax assets against the store's sizes and formats.
 
 Linux needs a display: the scripts start their own `Xvfb`, because
 extensions do not load in headless Chromium. They use Playwright's Chromium

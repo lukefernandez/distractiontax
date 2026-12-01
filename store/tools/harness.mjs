@@ -23,7 +23,7 @@ export function unpackStoreZip(ext) {
 
 const CHROME = chromium.executablePath();
 
-export async function launch(extPath, port) {
+export async function launch(extPath, port, extraArgs = []) {
   const udd = mkdtempSync(join(tmpdir(), "dt-"));
   const display = `:${(port % 90) + 100}`;
   const xvfb = spawn("Xvfb", [display, "-screen", "0", "1340x900x24", "-nolisten", "tcp"], {
@@ -42,6 +42,7 @@ export async function launch(extPath, port) {
       "--no-first-run",
       "--no-default-browser-check",
       "--window-size=1340,900",
+      ...extraArgs,
       "about:blank",
     ],
     { stdio: "ignore", env: { ...process.env, DISPLAY: display } },

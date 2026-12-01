@@ -12,23 +12,26 @@ function svg(size, tile) {
   </svg>`;
 }
 
+// The store wants 96x96 artwork inside 16px of transparent padding at 128. Toolbar sizes stay full bleed.
 const targets = [
-  { dir: `${REPO}/packages/distractiontax/src/icons`, tile: "#00b140" },
-  { dir: `${REPO}/packages/distractiontax-x/src/icons`, tile: "#0f1419" },
-];
+  { ext: "distractiontax", tile: "#0061a6", inset: { 128: 16 } },
+  { ext: "distractiontax-x", tile: "#0f1419", inset: {} },
+].filter(({ ext }) => !process.argv[2] || process.argv[2] === ext);
 const sizes = [16, 32, 48, 128];
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
-for (const { dir, tile } of targets) {
+for (const { ext, tile, inset } of targets) {
+  const dir = `${REPO}/packages/${ext}/src/icons`;
   mkdirSync(dir, { recursive: true });
   for (const size of sizes) {
-    const markup = svg(size, tile);
+    const pad = inset[size] ?? 0;
+    const markup = `<div style="width:${size}px;height:${size}px;padding:${pad}px;box-sizing:border-box">${svg(size - 2 * pad, tile)}</div>`;
     await page.setViewportSize({ width: size, height: size });
     await page.setContent(
-      `<!doctype html><meta charset=utf-8><style>*{margin:0;padding:0}</style>${markup}`,
+      `<!doctype html><meta charset=utf-8><style>*{margin:0}svg{display:block}</style>${markup}`,
     );
-    await page.locator("svg").screenshot({ path: `${dir}/icon-${size}.png`, omitBackground: true });
+    await page.locator("div").screenshot({ path: `${dir}/icon-${size}.png`, omitBackground: true });
   }
   console.log(`icons written to ${dir}`);
 }
