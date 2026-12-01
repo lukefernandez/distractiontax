@@ -92,10 +92,10 @@ describe("DistractionTax store listing assets", () => {
     expect(alphaBox(icon)).toEqual([16, 16, 112, 112]);
   });
 
-  test("there are exactly five 1280x800 screenshots with no alpha", () => {
+  test("the screenshots are the three listed, each 1280x800 with no alpha", () => {
     const dir = join(STORE, "assets/screenshots");
     const files = readdirSync(dir).filter((file) => file.endsWith(".png"));
-    expect(files.length).toBe(5);
+    expect(files.sort()).toEqual(["1-challenge.png", "2-correct.png", "3-blocklist.png"]);
     for (const file of files) {
       const shot = readPng(join(dir, file));
       expect([file, shot.width, shot.height, shot.colorType]).toEqual([file, 1280, 800, RGB]);

@@ -17,10 +17,12 @@ npm run icons                  # packages/*/src/icons, 16/32/48/128
 
 `shots`, `promo`, and `icons` take an optional listing name, so
 `npm run shots -- distractiontax` regenerates one listing and leaves the other's
-files alone. The DistractionTax screenshots are real captures framed in a
-browser window with a caption. Chromium runs with `--enable-speech-dispatcher`
-so a Spanish voice exists and the speaker button shows, which needs
-`speech-dispatcher` and `espeak-ng` on Linux. `bun test` checks the
+files alone. The DistractionTax screenshots are real captures of the
+extension's card, set beside a caption. Caption and card both render in Inter,
+which must be installed, and the script stops if either falls back to another
+font. Chromium runs with `--enable-speech-dispatcher` so a Spanish voice exists
+and the speaker button shows, which needs `speech-dispatcher` and `espeak-ng`
+on Linux. `bun test` checks the
 DistractionTax assets against the store's sizes and formats.
 
 Linux needs a display: the scripts start their own `Xvfb`, because

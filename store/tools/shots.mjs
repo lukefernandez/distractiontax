@@ -94,13 +94,7 @@ async function capture({ ext, port, open }) {
 }
 
 const CANVAS = { width: 1280, height: 800 };
-const WINDOW = { left: 72, top: 108, width: 1136, bar: 48 };
-const CONTENT = { width: WINDOW.width, height: CANVAS.height - WINDOW.top - WINDOW.bar };
-const SCALE = Number(process.env.SHOT_SCALE ?? 1.23);
-const TOP_PAD = 26;
-const VIEW_W = CONTENT.width / SCALE;
-const VIEW_H = CONTENT.height / SCALE;
-const ANCHOR = process.env.SHOT_ANCHOR ?? ".title";
+const VIEWPORT = { width: 1152, height: 1000 };
 // Seeds the quiz draw so the words repeat run to run and every gloss fits on one line.
 const SEED = 5523;
 
@@ -114,64 +108,58 @@ function seedRandom(seed) {
   };
 }
 
-async function captureContent(page, top) {
-  const cdp = await page.context().newCDPSession(page);
+// The UI's own ink and paper tokens, and its Inter, so caption and capture read as one surface.
+const INK = "#262626";
+const PAPER = "#f7f6f6";
+// 23/16 keeps the 26rem card a whole number of pixels wide, so the capture is never resampled.
+const SCALE = 1.4375;
+
+async function captureCard(card) {
+  const box = await card.boundingBox();
+  const cdp = await card.page().context().newCDPSession(card.page());
   const { data } = await cdp.send("Page.captureScreenshot", {
     format: "png",
-    clip: { x: 0, y: Math.max(0, top), width: VIEW_W, height: VIEW_H, scale: SCALE },
+    clip: {
+      x: box.x,
+      y: Math.round(box.y),
+      width: box.width,
+      height: Math.ceil(box.height),
+      scale: SCALE,
+    },
   });
   await cdp.detach();
   return data;
 }
 
-async function topOf(page, selector) {
-  return page
-    .locator(selector)
-    .first()
-    .evaluate((node) => node.getBoundingClientRect().top);
-}
-
-async function centeredTop(page, selector) {
-  const box = await page.locator(selector).first().boundingBox();
-  return box.y - (VIEW_H - box.height) * 0.4;
-}
-
-const CHEVRON = (d) =>
-  `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#a3a3a3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
-
-function frameHtml(caption, file, png) {
-  const dots = ["#ff5f57", "#febc2e", "#28c840"]
-    .map((c) => `<i style="width:13px;height:13px;border-radius:50%;background:${c}"></i>`)
-    .join("");
+function frameHtml({ caption, png }) {
   return `<!doctype html><meta charset=utf-8><style>
-    *{margin:0;padding:0;box-sizing:border-box}
-    body{width:${CANVAS.width}px;height:${CANVAS.height}px;background:#f4f4f4;position:relative;overflow:hidden;
-      font-family:'Inter Variable','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-    h1{position:absolute;left:0;right:0;top:30px;text-align:center;color:#0061a6;font-size:44px;font-weight:700;
-      letter-spacing:-0.025em;line-height:52px}
-    .win{position:absolute;left:${WINDOW.left}px;top:${WINDOW.top}px;width:${WINDOW.width}px;
-      height:${CANVAS.height - WINDOW.top + 40}px;background:#fff;border-radius:14px;overflow:hidden;
-      box-shadow:0 0 0 1px rgb(0 0 0 / 0.07),0 2px 6px rgb(0 0 0 / 0.04),0 24px 64px rgb(0 0 0 / 0.10)}
-    .bar{height:${WINDOW.bar}px;display:flex;align-items:center;gap:20px;padding:0 18px;border-bottom:1px solid #ececec}
-    .dots{display:flex;gap:8px}.nav{display:flex;gap:6px}
-    .url{flex:1;height:30px;border-radius:15px;background:#f3f3f3;display:flex;align-items:center;padding:0 16px;
-      font-size:14px;color:#5f5f5f;font-weight:500}
-    .url b{width:1px;height:14px;background:#d6d6d6;margin:0 10px}
-    .url span{color:#9b9b9b;font-weight:400}
-    img{display:block;width:${CONTENT.width}px;height:${CONTENT.height}px}
-  </style>
-  <h1>${caption}</h1>
-  <div class="win"><div class="bar"><div class="dots">${dots}</div>
-    <div class="nav">${CHEVRON("M10 3.5 5.5 8l4.5 4.5")}${CHEVRON("M6 3.5 10.5 8 6 12.5")}</div>
-    <div class="url">DistractionTax<b></b><span>${file}</span></div></div>
-    <img src="data:image/png;base64,${png}"></div>`;
+    *{margin:0;box-sizing:border-box}
+    body{width:${CANVAS.width}px;height:${CANVAS.height}px;overflow:hidden;background:${PAPER};
+      display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:72px;padding:0 96px;
+      -webkit-font-smoothing:antialiased}
+    h1{font-family:'Inter',sans-serif;font-size:48px;line-height:1.2;font-weight:500;letter-spacing:-0.02em;
+      color:${INK};text-wrap:balance}
+    img{display:block;border-radius:${20 * SCALE}px;box-shadow:0 1px 2px rgb(0 0 0/.04),0 12px 32px -8px rgb(0 0 0/.1)}
+  </style><h1>${caption}</h1><img src="data:image/png;base64,${png}">`;
 }
 
-async function compose(ctx, { caption, file, png }, path) {
+async function renderedFont(page, selector) {
+  const cdp = await page.context().newCDPSession(page);
+  const { root } = await cdp.send("DOM.getDocument");
+  const { nodeId } = await cdp.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+  await cdp.send("CSS.enable");
+  const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+  await cdp.detach();
+  return fonts.map((f) => f.familyName);
+}
+
+async function compose(ctx, shot, path) {
   const page = await ctx.newPage();
   await page.setViewportSize(CANVAS);
-  await page.setContent(frameHtml(caption, file, png));
+  await page.setContent(frameHtml(shot));
   await page.evaluate(() => document.fonts.ready);
+  const fonts = await renderedFont(page, "h1");
+  if (fonts.join() !== "Inter") throw new Error(`caption rendered in ${fonts}, not Inter`);
   await page.screenshot({ path });
   await page.close();
 }
@@ -191,7 +179,7 @@ async function captureSites() {
   try {
     await ctx.addInitScript(seedRandom, SEED);
     const page = await ctx.newPage();
-    await page.setViewportSize({ width: Math.round(VIEW_W), height: 1000 });
+    await page.setViewportSize(VIEWPORT);
     for (let i = 0; i < 3 && !page.url().startsWith("chrome-extension://"); i++) {
       try {
         await page.goto("https://youtube.com/", { waitUntil: "commit", timeout: 20000 });
@@ -200,21 +188,22 @@ async function captureSites() {
     }
     if (!page.url().startsWith(`chrome-extension://${extId}/challenge.html`))
       throw new Error("youtube.com did not redirect to the Challenge");
-    await page.addStyleTag({ content: "html { scrollbar-width: none; }" });
     await page.waitForSelector(".speak:not([hidden])", { timeout: 15000 });
     await page.mouse.move(0, 0);
+    const uiFonts = await renderedFont(page, ".prompt");
+    if (uiFonts.join() !== "Inter")
+      throw new Error(`the Challenge rendered in ${uiFonts}, not Inter`);
+    const challenge = page.locator(".card").first();
 
     for (let i = 0; i < 3; i++) {
       await pickByKey(page, true);
       await page.waitForTimeout(PICK_WAIT_MS + 400);
     }
-    const anchor = (await topOf(page, ANCHOR)) - TOP_PAD;
     if (!(await page.locator(".speak").isVisible())) throw new Error("speaker button hidden");
     shots.push({
       name: "1-challenge.png",
-      caption: "Open a blocked site, get a Spanish word",
-      file: "challenge.html",
-      png: await captureContent(page, anchor),
+      caption: "Block distracting sites.",
+      png: await captureCard(challenge),
     });
 
     for (let i = 0; i < 3; i++) {
@@ -226,33 +215,17 @@ async function captureSites() {
     await page.waitForTimeout(330);
     shots.push({
       name: "2-correct.png",
-      caption: "Ten right answers unlock it",
-      file: "challenge.html",
-      png: await captureContent(page, anchor),
+      caption: "Unlock them by studying Spanish vocab words.",
+      png: await captureCard(challenge),
     });
     if (!(await page.locator(".options button.hit").count()))
       throw new Error("the correct-pick shot was taken after the next word appeared");
-    await page.waitForTimeout(PICK_WAIT_MS + 400);
-
-    for (let i = 0; i < 3; i++) {
-      await pickByKey(page, true);
-      await page.waitForTimeout(PICK_WAIT_MS + 400);
-    }
-    await page.waitForSelector(".passed-title", { timeout: 3000 });
-    await page.waitForTimeout(150);
-    shots.push({
-      name: "3-unlocked.png",
-      caption: "Then you get five minutes",
-      file: "challenge.html",
-      png: await captureContent(page, await centeredTop(page, ".card")),
-    });
     await page.close();
 
     const opt = await ctx.newPage();
-    await opt.setViewportSize({ width: Math.round(VIEW_W), height: 1000 });
+    await opt.setViewportSize(VIEWPORT);
     await opt.goto(`chrome-extension://${extId}/options.html`);
     await opt.waitForSelector(".site-input");
-    await opt.addStyleTag({ content: "html { scrollbar-width: none; }" });
     await opt.fill(".site-input", "twitch.tv");
     await opt.click(".site-add");
     await answerPermissionPrompt(display, true);
@@ -260,30 +233,10 @@ async function captureSites() {
     await opt.locator(".site-input").blur();
     await opt.mouse.move(0, 0);
     await opt.waitForTimeout(300);
-    // 16px lower pushes the page footnote fully below the frame instead of halving it.
     shots.push({
-      name: "4-blocklist.png",
-      caption: "You pick the sites",
-      file: "options.html",
-      png: await captureContent(opt, (await topOf(opt, ".title")) - TOP_PAD - 16),
-    });
-    await opt.locator(".switch").click();
-    await opt.close();
-
-    const gate = await ctx.newPage();
-    await gate.setViewportSize({ width: Math.round(VIEW_W), height: 1000 });
-    await gate.goto(
-      `chrome-extension://${extId}/challenge.html?surface=youtube.com#https://youtube.com/`,
-    );
-    await gate.waitForSelector("text=Open Anki to review your cards.", { timeout: 10000 });
-    await gate.addStyleTag({ content: "html { scrollbar-width: none; }" });
-    await gate.mouse.move(0, 0);
-    await gate.waitForTimeout(300);
-    shots.push({
-      name: "5-anki.png",
-      caption: "Or unlock with ten Anki reviews",
-      file: "challenge.html",
-      png: await captureContent(gate, (await topOf(gate, ANCHOR)) - TOP_PAD),
+      name: "3-blocklist.png",
+      caption: "You choose what to block",
+      png: await captureCard(opt.locator(".card", { has: opt.locator(".site-input") })),
     });
 
     for (const shot of shots) await compose(ctx, shot, `${out}/${shot.name}`);
