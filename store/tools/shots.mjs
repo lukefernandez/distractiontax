@@ -230,7 +230,7 @@ async function captureSites() {
     await opt.waitForTimeout(300);
     shots.push({
       name: "1-blocklist.png",
-      caption: "Block sites that distract you",
+      caption: "Block sites that distract you.",
       png: await captureCard(opt.locator(".card", { has: opt.locator(".site-input") })),
     });
 
