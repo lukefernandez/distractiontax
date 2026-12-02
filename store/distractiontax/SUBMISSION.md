@@ -138,10 +138,10 @@ https://github.com/lukefernandez/distractiontax/blob/main/PRIVACY.md
 | Username | Leave empty |
 | Password | Leave empty |
 
-**Additional instructions**
+**Additional instructions** (500 max, 473 chars)
 
 ```text
-No account or setup is needed. After installing, open https://www.youtube.com/. The extension redirects to its vocab page. Pick the English meaning of each Spanish word, with a click or the keys 1 to 5. Ten right answers unlock youtube.com for five minutes. After that the site is blocked again, and an open YouTube tab reloads into the vocab page. To add a site, open the options page, type a domain such as example.com, and click Add. Chrome asks to allow access to that one site. After you allow it, visiting the site shows the vocab page. Remove it and the site loads normally. Anki mode (off by default, on the same page) needs the Anki desktop app with the AnkiConnect add-on. Without Anki, turning it on shows a prompt with a button that starts the Spanish words.
+No account needed. After installing, open https://www.youtube.com/ and you land on the vocab page. Pick the English meaning of each Spanish word with a click or the keys 1 to 5. Ten right answers unlock youtube.com for five minutes, then it locks again. To add a site, open the options page, type a domain like example.com, click Add, and allow Chrome's prompt. Anki mode (off by default) needs Anki with AnkiConnect. Without it, a prompt offers to start the Spanish words.
 ```
 
 ## 6. Submit
