@@ -52,20 +52,20 @@ No account, no server, no analytics. Your list and settings stay in your browser
 Source code: https://github.com/lukefernandez/distractiontax
 ```
 
-| Field              | Value                                                                                                                                                                                                                                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Category           | Well-being                                                                                                                                                                                                                                                                                        |
-| Language           | English                                                                                                                                                                                                                                                                                           |
-| Store icon         | `../../packages/distractiontax/src/icons/icon-128.png` (128x128)                                                                                                                                                                                                                                  |
-| Global promo video | PENDING: Luke uploads `assets/promo-video.mp4` (same file as `lukefernandez.io/public/projects/distractiontax.mp4`, 1280x720, 20.8 s, no audio) to YouTube as Unlisted (or Public), title "DistractionTax: block sites, unlock them by studying Spanish vocab", then pastes the YouTube URL here. |
-| Screenshot 1       | `assets/screenshots/1-blocklist.png` (1280x800)                                                                                                                                                                                                                                                   |
-| Screenshot 2       | `assets/screenshots/2-correct.png` (1280x800)                                                                                                                                                                                                                                                     |
-| Small promo tile   | `assets/promo-small-440x280.png` (440x280)                                                                                                                                                                                                                                                        |
-| Marquee promo tile | `assets/promo-marquee-1400x560.png` (1400x560, optional)                                                                                                                                                                                                                                          |
-| Official URL       | Leave empty (needs a site verified in Search Console)                                                                                                                                                                                                                                             |
-| Homepage URL       | `https://github.com/lukefernandez/distractiontax`                                                                                                                                                                                                                                                 |
-| Support URL        | `https://github.com/lukefernandez/distractiontax/issues`                                                                                                                                                                                                                                          |
-| Mature content     | No                                                                                                                                                                                                                                                                                                |
+| Field              | Value                                                            |
+| ------------------ | ---------------------------------------------------------------- |
+| Category           | Well-being                                                       |
+| Language           | English                                                          |
+| Store icon         | `../../packages/distractiontax/src/icons/icon-128.png` (128x128) |
+| Global promo video | https://youtu.be/dx-9a6iaMgo                                     |
+| Screenshot 1       | `assets/screenshots/1-blocklist.png` (1280x800)                  |
+| Screenshot 2       | `assets/screenshots/2-correct.png` (1280x800)                    |
+| Small promo tile   | `assets/promo-small-440x280.png` (440x280)                       |
+| Marquee promo tile | `assets/promo-marquee-1400x560.png` (1400x560, optional)         |
+| Official URL       | Leave empty (needs a site verified in Search Console)            |
+| Homepage URL       | `https://github.com/lukefernandez/distractiontax`                |
+| Support URL        | `https://github.com/lukefernandez/distractiontax/issues`         |
+| Mature content     | No                                                               |
 
 The screenshots are real captures of the packaged extension in Chromium, cropped to the card and set beside a caption by `store/tools/shots.mjs`.
 
