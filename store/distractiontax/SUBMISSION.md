@@ -69,7 +69,7 @@ Source code: https://github.com/lukefernandez/distractiontax
 
 The screenshots are real captures of the packaged extension in Chromium, cropped to the card and set beside a caption by `store/tools/shots.mjs`.
 
-**Asset check.** `bun test` runs `scripts/store-assets.test.ts`, which checks these files against the Chrome Web Store specs. The store icon must be a 128x128 RGBA PNG with 96x96 artwork inside 16px of transparent padding. There must be exactly the three screenshots above, each a 1280x800 PNG with no alpha channel. The promo tiles must be 440x280 and 1400x560 PNGs with no alpha. The summary above must match the manifest and its character count.
+**Asset check.** `bun test` runs `scripts/store-assets.test.ts`, which checks these files against the Chrome Web Store specs. The store icon must be a 128x128 RGBA PNG with 96x96 artwork inside 16px of transparent padding. There must be exactly the two screenshots above, each a 1280x800 PNG with no alpha channel. The promo tiles must be 440x280 and 1400x560 PNGs with no alpha. The summary above must match the manifest and its character count.
 
 ## 3. Privacy practices
 
